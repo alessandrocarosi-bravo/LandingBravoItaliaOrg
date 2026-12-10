@@ -1,22 +1,32 @@
 # Landing Bravo Italia (`bravo-italia.org`)
 
-Landing page React (Vite) ottimizzata per mobile con simulatore dinamico a 5 passi, pronta per il deploy gratuito su **Cloudflare Pages** tramite GitHub.
+Landing statica (HTML + CSS + JS, nessun framework) servita da un **Cloudflare Worker**
+che fa anche da backend per il form (`POST /api/lead`). Front e back nello stesso progetto, zero build.
 
-## 1. Inserisci l'immagine hero
-Scarica l'immagine generata e salvala dentro la cartella `public/` chiamandola esattamente:
 ```
-public/hero-bravo.png
+public/          ← tutto il sito (index.html, styles.css, app.js, immagini)
+src/worker.js    ← backend: valida il lead e lo inoltra al webhook
+wrangler.jsonc   ← configurazione Cloudflare
 ```
 
-## 2. Collega il form (Webhook)
-Apri `src/App.jsx` e incolla l'URL del tuo webhook (Make, Zapier, Brevo, Formspree o Cloudflare Function) nella costante `FORM_WEBHOOK_URL` alla riga 7.
+## Sviluppo in locale
+- **VS Code + Live Server**: apri la cartella e clicca *Go Live* (la root è già impostata su `public/`
+  in `.vscode/settings.json`). Sulla porta 5500 l'invio del form è **simulato** (vedi console).
+- **Con il backend vero** (serve Node.js): `npm install` poi `npm run dev` → http://localhost:8787
 
-## 3. Pubblica su GitHub e Cloudflare Pages
-- Carica questa cartella su `https://github.com/alessandrocarosi-bravo/LandingBravoItaliaOrg`
-- Su Cloudflare vai su **Compute → Workers & Pages → Create → Pages → Connect to Git**
-- Seleziona il repository `LandingBravoItaliaOrg`
-- Imposta:
-  - **Framework preset:** `Vite`
-  - **Build command:** `npm run build`
-  - **Build output directory:** `dist`
-- Clicca **Save and Deploy** e poi collega il dominio `bravo-italia.org` dalla scheda **Custom domains**.
+## Collegare il form al Google Sheet
+Flusso: link Meta/Mailing → landing → `/api/lead` (Worker) → Google Apps Script → foglio `TestNewLanding`.
+1. Segui le istruzioni in testa a `google-apps-script/Code.gs` (incolla, cambia TOKEN, deploy come App web).
+2. Su Cloudflare → Worker → **Settings → Variables and Secrets** aggiungi i Secret
+   `LEAD_WEBHOOK_URL` (URL /exec di Apps Script) e `LEAD_WEBHOOK_TOKEN` (uguale a TOKEN).
+3. Link delle campagne: `https://bravo-italia.org/?utm_source=meta&utm_campaign=NOME` oppure
+   `?utm_source=mailing&utm_campaign=NOME` → colonna Form_name = Meta / Mailing.
+
+## Microsoft Clarity
+Metti il Project ID in `CLARITY_ID` dentro `public/app.js`. Clarity parte solo se l'utente
+accetta il banner cookie. Tag disponibili nei filtri: `canale`, `ultimo_step`, `errore_form`;
+eventi: `step_2`…`step_4`, `lead_inviato`.
+
+## Deploy
+Push su GitHub → Cloudflare fa build e deploy in automatico.
+Impostazioni di build: build command `npm run build` (non fa nulla), deploy command `npx wrangler deploy`.

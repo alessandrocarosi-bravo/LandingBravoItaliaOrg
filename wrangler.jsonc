@@ -1,7 +1,12 @@
 {
   "name": "landingbravoitaliaorg",
+  "main": "src/worker.js",
   "compatibility_date": "2026-01-01",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
 }

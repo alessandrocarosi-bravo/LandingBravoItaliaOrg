@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>I debiti iniziano a pesare? | Bravo Italia</title>
+  <meta name="description" content="Oltre 600.000 famiglie hanno già scelto Bravo. Ti aiutiamo a negoziare con banche e finanziarie per arrivare a una rata mensile sostenibile. Analisi gratuita e senza impegno." />
+  <meta name="theme-color" content="#14124A" />
+  <link rel="canonical" href="https://bravo-italia.org/" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="I debiti iniziano a pesare? | Bravo Italia" />
+  <meta property="og:description" content="Ti aiutiamo a negoziare i tuoi debiti e a rendere la rata mensile sostenibile. Analisi gratuita." />
+  <meta property="og:image" content="https://bravo-italia.org/hero-bravo.webp" />
+  <meta property="og:locale" content="it_IT" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="hero-bravo.webp" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+
+  <!-- Microsoft Clarity NON va incollato qui: viene caricato da app.js solo dopo il
+       consenso ai cookie. Inserisci il Project ID nella costante CLARITY_ID in app.js. -->
+</head>
+<body>
+  <div class="topline" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a class="logo" href="#top" aria-label="Bravo Italia, torna all'inizio">
+        <img src="logo-mark.png" alt="" width="32" height="28" />Bravo
+      </a>
+      <a class="btn btn--sm btn--primary" href="#form">Analisi gratuita</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero__grid">
+        <div class="hero__text">
+          <p class="kicker">Oltre 600.000 famiglie già aiutate</p>
+          <h1 class="hero__title">I debiti iniziano a <span class="accent">pesare</span>?</h1>
+          <p class="hero__lead">
+            Ti aiutiamo a negoziare con banche e finanziarie per arrivare a una
+            <strong>rata mensile sostenibile</strong>, adatta alle tue entrate.
+          </p>
+
+          <!-- FORM A STEP -->
+          <div class="sim" id="form">
+            <form id="lead-form" novalidate>
+              <div class="sim__head">
+                <h2 class="sim__title">Richiedi la tua <span class="accent">analisi personalizzata</span></h2>
+                <span class="sim__badge" id="step-badge">Passo 1 di 4</span>
+              </div>
+              <div class="sim__progress" aria-hidden="true"><div class="sim__bar" id="progress-bar"></div></div>
+
+              <!-- 1. Importo -->
+              <fieldset class="step" data-step="1">
+                <legend class="sim__q" id="q-amount">A quanto ammontano i tuoi debiti? *</legend>
+                <div class="slider">
+                  <output class="slider__value" id="amount-out" for="amount">15.000 €</output>
+                  <input type="range" id="amount" name="debtAmount" min="8000" max="50000" step="500" value="15000" aria-labelledby="q-amount" />
+                  <div class="slider__ticks" aria-hidden="true">
+                    <span style="left:0%">8k</span>
+                    <span style="left:28.57%">20k</span>
+                    <span style="left:52.38%">30k</span>
+                    <span style="left:76.19%">40k</span>
+                    <span style="left:100%">50k+</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn--md btn--primary btn--full" data-next>Continua →</button>
+              </fieldset>
+
+              <!-- 2. Nome -->
+              <fieldset class="step" data-step="2" hidden>
+                <legend class="sim__q"><label for="fullName">Come ti chiami? *</label></legend>
+                <div class="field">
+                  <input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Inserisci il tuo nome e cognome" required minlength="2" maxlength="80" enterkeyhint="next" />
+                </div>
+                <div class="form-error" data-error role="alert" hidden></div>
+                <button type="button" class="btn btn--md btn--primary btn--full" data-next>Continua →</button>
+                <button type="button" class="btn btn--ghost" data-back>← Indietro</button>
+              </fieldset>
+
+              <!-- 3. Telefono -->
+              <fieldset class="step" data-step="3" hidden>
+                <legend class="sim__q"><label for="phone">A quale numero possiamo chiamarti? *</label></legend>
+                <div class="field field--phone">
+                  <span class="field__prefix" aria-hidden="true">IT +39</span>
+                  <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="333 1234567" required maxlength="16" enterkeyhint="next" />
+                </div>
+                <div class="form-error" data-error role="alert" hidden></div>
+                <button type="button" class="btn btn--md btn--primary btn--full" data-next>Continua →</button>
+                <button type="button" class="btn btn--ghost" data-back>← Indietro</button>
+              </fieldset>
+
+              <!-- 4. Email + consensi -->
+              <fieldset class="step" data-step="4" hidden>
+                <legend class="sim__q"><label for="email">Qual è la tua email? *</label></legend>
+                <div class="field">
+                  <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Inserisci la tua email" required maxlength="120" enterkeyhint="send" />
+                </div>
+                <!-- honeypot anti-bot: deve restare vuoto -->
+                <div class="hp" aria-hidden="true">
+                  <label for="company">Azienda</label>
+                  <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div class="consents">
+                  <button type="button" class="privacy-btn" data-open-privacy>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
+                    Informativa privacy
+                  </button>
+                  <p>L’interessato, acquisite le informazioni dal Titolare, presta il consenso per le finalità sotto riportate. I campi contrassegnati dall’asterisco sono obbligatori *</p>
+                  <label class="checkbox"><input type="checkbox" name="consentContact" required /><span>per essere contattato per il servizio richiesto *</span></label>
+                  <label class="checkbox"><input type="checkbox" name="consentMarketing" /><span>per attività di marketing diretto e indiretto e ricerche di mercato</span></label>
+                  <label class="checkbox"><input type="checkbox" name="consentProfiling" /><span>per attività di profilazione al fine di migliorare l’offerta di prodotti e servizi</span></label>
+                </div>
+
+                <div class="form-error" data-error role="alert" hidden></div>
+                <button type="submit" class="btn btn--md btn--primary btn--full" id="submit-btn" disabled>Invia</button>
+                <button type="button" class="btn btn--ghost" data-back>← Indietro</button>
+              </fieldset>
+            </form>
+
+            <!-- ESITO -->
+            <div class="success" id="success" hidden tabindex="-1">
+              <div class="success__icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <h2 class="sim__title">Richiesta ricevuta!</h2>
+              <p>Grazie <strong id="success-name"></strong>. Un consulente Bravo analizzerà la tua situazione e ti ricontatterà al più presto per capire insieme come rendere la rata sostenibile.</p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hero__media">
+          <img src="hero-bravo.webp" width="800" height="1067" alt="Donna che controlla bollette e rate al tavolo di casa" fetchpriority="high" decoding="async" />
+          <figcaption class="hero__badge">
+            <strong>600.000+</strong>
+            <span>Famiglie hanno già<br />scelto <b>Bravo</b></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CREDITORI -->
+    <section class="band" aria-labelledby="band-title">
+      <div class="container">
+        <h2 class="band__title" id="band-title">Negoziamo con <span>banche e finanziarie</span> come</h2>
+      </div>
+      <div class="marquee">
+        <ul class="marquee__track">
+          <li><img src="logos/unicredit.svg" alt="UniCredit" loading="lazy" /></li>
+          <li><img src="logos/intesa-sanpaolo.svg" alt="Intesa Sanpaolo" loading="lazy" /></li>
+          <li><img src="logos/poste-italiane.svg" alt="Poste Italiane" loading="lazy" /></li>
+          <li><img src="logos/bnl.svg" alt="BNL" loading="lazy" /></li>
+          <li><img src="logos/banco-bpm.svg" alt="Banco BPM" loading="lazy" /></li>
+          <li><img src="logos/findomestic.svg" alt="Findomestic" loading="lazy" /></li>
+          <li><img src="logos/banca-sella.svg" alt="Banca Sella" loading="lazy" /></li>
+          <li><img src="logos/fineco.svg" alt="Fineco" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/unicredit.svg" alt="" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/intesa-sanpaolo.svg" alt="" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/poste-italiane.svg" alt="" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/bnl.svg" alt="" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/banco-bpm.svg" alt="" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/findomestic.svg" alt="" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/banca-sella.svg" alt="" loading="lazy" /></li>
+          <li aria-hidden="true"><img src="logos/fineco.svg" alt="" loading="lazy" /></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PROVA SOCIALE -->
+    <section class="section">
+      <div class="container">
+        <h2 class="h2">Non sei l’unico: <span class="accent">oltre 600.000 famiglie</span> hanno già fatto questa scelta</h2>
+        <p class="section__lead">
+          Rivolgersi a qualcuno che conosce come funzionano banche e finanziarie non è un fallimento:
+          è il modo più concreto per rimettere ordine nei conti. Tante persone, con situazioni simili alla tua,
+          l’hanno già fatto prima di te.
+        </p>
+        <div class="stats">
+          <div class="stat"><strong>600.000+</strong><span>famiglie aiutate</span></div>
+          <div class="stat"><strong>1</strong><span>interlocutore unico per tutti i creditori</span></div>
+          <div class="stat"><strong>0 €</strong><span>per la prima analisi</span></div>
+        </div>
+        <div class="center"><a class="btn btn--lg btn--primary" href="#form">Richiedi l’analisi gratuita</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© <span id="year">2026</span> Bravo Italia. Tutti i diritti riservati.</span>
+      <span class="footer__links">
+        <button type="button" class="link link--light" data-open-privacy>Informativa privacy</button>
+        <button type="button" class="link link--light" data-cookie-settings>Preferenze cookie</button>
+      </span>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="privacy-dialog" aria-labelledby="privacy-title">
+    <h3 id="privacy-title">Informativa privacy</h3>
+    <p>I dati inseriti nel modulo vengono trattati esclusivamente per elaborare la richiesta di valutazione gratuita della tua posizione debitoria e per ricontattarti telefonicamente o via email.</p>
+    <!-- SOSTITUISCI con il testo completo o il link alla privacy policy aziendale -->
+    <h4 id="cookie-policy">Cookie</h4>
+    <p>Usiamo solo cookie tecnici necessari al funzionamento del sito. Con il tuo consenso usiamo anche Microsoft Clarity
+      (Microsoft Corporation) per statistiche e registrazioni anonime della navigazione (clic, scroll, movimenti), utili a
+      migliorare la pagina. I dati inseriti nei campi del modulo vengono oscurati. Puoi cambiare scelta in qualsiasi momento
+      da “Preferenze cookie” in fondo alla pagina.</p>
+    <form method="dialog"><button class="btn btn--sm btn--primary">Chiudi</button></form>
+  </dialog>
+
+  <!-- BANNER COOKIE -->
+  <div class="cookie" id="cookie-banner" role="dialog" aria-labelledby="cookie-title" hidden>
+    <button type="button" class="cookie__close" data-cookie="reject" aria-label="Chiudi e rifiuta i cookie non necessari">×</button>
+    <p class="cookie__title" id="cookie-title">Questo sito usa i cookie</p>
+    <p>Usiamo cookie tecnici e, solo con il tuo consenso, cookie di analisi (Microsoft Clarity) per capire come viene usata
+      la pagina e migliorarla. <button type="button" class="link" data-open-privacy>Leggi la cookie policy</button>.</p>
+    <div class="cookie__actions">
+      <button type="button" class="btn btn--sm btn--outline" data-cookie="reject">Rifiuta</button>
+      <button type="button" class="btn btn--sm btn--primary" data-cookie="accept">Accetta</button>
+    </div>
+  </div>
+</body>
+</html>
