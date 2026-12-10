@@ -2,7 +2,7 @@
 (() => {
   const API_URL = '/api/lead'
   // Microsoft Clarity: incolla qui il Project ID (Clarity → Settings → Overview). Vuoto = disattivato.
-  const CLARITY_ID = ''
+  const CLARITY_ID = 'zqyqc5062t'
   const CONSENT_KEY = 'bravo_cookie_consent' // salvato in localStorage (tecnico, consentito)
   const CONSENT_DAYS = 180
   // Con Live Server di VS Code (porta 5500) non c'è il Worker: l'invio viene simulato.
