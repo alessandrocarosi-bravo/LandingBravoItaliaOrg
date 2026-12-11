@@ -5,8 +5,6 @@
 //   LEAD_WEBHOOK_TOKEN (Secret) password condivisa: deve essere uguale a TOKEN in Code.gs
 //   FORM_ID            (Variable, opzionale) valore della colonna Form_ID nello Sheet (default "new landing_1")
 
-const SOURCES = ['Meta', 'Mailing', 'Diretto']
-
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -38,7 +36,7 @@ async function handleLead(request, env) {
   if (data.company) return json({ ok: true })
 
   const lead = {
-    source: new URL(request.url).hostname,
+    site: new URL(request.url).hostname,
     timestamp: new Date().toISOString(),
     debtAmount: Math.min(Math.max(Number(data.debtAmount) || 0, 0), 10_000_000),
     fullName: clean(data.fullName, 80),
@@ -48,7 +46,6 @@ async function handleLead(request, env) {
     consentMarketing: data.consentMarketing === true,
     consentProfiling: data.consentProfiling === true,
     formId: env.FORM_ID || 'new landing_1',
-    source: SOURCES.includes(data.source) ? data.source : 'Diretto',
     utmSource: clean(data.utmSource, 100),
     utmCampaign: clean(data.utmCampaign, 100),
     page: clean(data.page, 500),

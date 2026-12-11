@@ -20,11 +20,11 @@ Flusso: link Meta/Mailing → landing → `/api/lead` (Worker) → Google Apps S
 2. Su Cloudflare → Worker → **Settings → Variables and Secrets** aggiungi i Secret
    `LEAD_WEBHOOK_URL` (URL /exec di Apps Script) e `LEAD_WEBHOOK_TOKEN` (uguale a TOKEN).
 3. Link delle campagne: `https://bravo-italia.org/?utm_source=meta&utm_campaign=NOME` oppure
-   `?utm_source=mailing&utm_campaign=NOME` → colonna Form_name = Meta / Mailing.
+   `?utm_source=mailing&utm_campaign=NOME`. Nello Sheet: Form_name = utm_source, colonna L = utm_campaign.
 
 ## Microsoft Clarity
 Metti il Project ID in `CLARITY_ID` dentro `public/app.js`. Clarity parte solo se l'utente
-accetta il banner cookie. Tag disponibili nei filtri: `canale`, `ultimo_step`, `errore_form`;
+accetta il banner cookie. Tag disponibili nei filtri: `utm_source`, `utm_campaign`, `ultimo_step`, `errore_form`;
 eventi: `step_2`…`step_4`, `lead_inviato`.
 
 ## Deploy

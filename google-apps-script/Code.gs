@@ -21,32 +21,29 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents)
     if (d.token !== TOKEN) return reply({ ok: false, error: 'unauthorized' })
 
-    const parts = String(d.fullName || '').trim().split(/\s+/)
-    const nome = parts.shift() || ''
-    const cognome = parts.join(' ')
+    const nome = String(d.fullName || '').trim()
     const data = Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy HH:mm:ss')
 
     const lock = LockService.getScriptLock()
     lock.waitLock(10000)
     try {
       const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME)
-      // Colonne A-H come da intestazione del foglio, I-M extra (consensi e campagna)
+      // Colonne A-H come da intestazione del foglio, I-K extra (consensi + campagna)
       if (sh.getRange('I1').getValue() === '') {
-        sh.getRange('I1:M1').setValues([['Consenso_contatto', 'Consenso_marketing', 'Consenso_profilazione', 'UTM_source', 'UTM_campaign']])
+        sh.getRange('I1:L1').setValues([['Consenso_contatto', 'Consenso_marketing', 'Consenso_profilazione', 'UTM_campaign']])
       }
       sh.appendRow([
         data,
         d.formId || 'new landing_1',
-        d.source || 'Diretto',          // Form_name: Meta / Mailing / Diretto
+        d.utmSource || '',              // Form_name = utm_source del link
         nome,
-        cognome,
+        '',                             // Cognome: il form chiede solo il nome
         d.email || '',
         "'" + (d.phone || ''),          // l'apostrofo evita che Sheets tolga il "+39"
         Number(d.debtAmount) || '',
         d.consentContact ? 'SI' : 'NO',
         d.consentMarketing ? 'SI' : 'NO',
         d.consentProfiling ? 'SI' : 'NO',
-        d.utmSource || '',
         d.utmCampaign || '',
       ])
     } finally {
@@ -65,8 +62,8 @@ function reply(obj) {
 // Prova manuale: scrive una riga di test nel foglio
 function test() {
   const r = doPost({ postData: { contents: JSON.stringify({
-    token: TOKEN, fullName: 'Mario Rossi Test', email: 'test@example.com', phone: '+393331234567',
-    debtAmount: 15000, source: 'Meta', consentContact: true, utmSource: 'meta', utmCampaign: 'test',
+    token: TOKEN, fullName: 'Mario Test', email: 'test@example.com', phone: '+393331234567',
+    debtAmount: 15000, consentContact: true, utmSource: 'meta', utmCampaign: 'test',
   }) } })
   Logger.log(r.getContent())
 }

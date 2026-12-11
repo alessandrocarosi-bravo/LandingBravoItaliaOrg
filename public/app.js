@@ -23,28 +23,20 @@
   const euro = { format: (v) => `${String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} €` }
   const cleanPhone = (v) => v.replace(/[\s.\-/()]/g, '').replace(/^(\+39|0039)/, '')
   const RULES = {
-    fullName: [(v) => v.trim().length >= 2 && /\s/.test(v.trim()), 'Inserisci nome e cognome.'],
+    fullName: [(v) => v.trim().length >= 2, 'Inserisci il tuo nome.'],
     phone: [(v) => /^3\d{8,9}$|^0\d{5,10}$/.test(cleanPhone(v)), 'Inserisci un numero di telefono italiano valido.'],
     email: [(v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), 'Inserisci un indirizzo email valido.'],
   }
   let current = 1
 
-  // ===== Canale di provenienza (Meta / Mailing) =====
-  // Link consigliati: ?utm_source=meta  oppure  ?utm_source=mailing
+  // ===== Provenienza: solo dai parametri del link (?utm_source=...&utm_campaign=...) =====
   const params = new URLSearchParams(location.search)
-  function detectSource() {
-    const utm = `${params.get('utm_source') || ''} ${params.get('utm_medium') || ''}`.toLowerCase()
-    const ref = document.referrer.toLowerCase()
-    if (params.has('fbclid') || /meta|facebook|\bfb\b|\big\b|instagram/.test(utm)) return 'Meta'
-    if (/mail|newsletter|brevo|dem/.test(utm)) return 'Mailing'
-    if (/facebook\.com|instagram\.com/.test(ref)) return 'Meta'
-    return 'Diretto'
-  }
-  const SOURCE = detectSource()
+  const UTM_SOURCE = (params.get('utm_source') || '').slice(0, 100)
+  const UTM_CAMPAIGN = (params.get('utm_campaign') || '').slice(0, 100)
 
   // ===== Microsoft Clarity (caricato solo dopo il consenso) =====
   const STEP_LABELS = { 1: 'Step1_Importo', 2: 'Step2_Nome', 3: 'Step3_Telefono', 4: 'Step4_Email' }
-  const clarityTags = { canale: SOURCE, ultimo_step: STEP_LABELS[1] }
+  const clarityTags = { utm_source: UTM_SOURCE || '(nessuno)', utm_campaign: UTM_CAMPAIGN || '(nessuna)', ultimo_step: STEP_LABELS[1] }
   let clarityLoaded = false
 
   function loadClarity() {
@@ -187,9 +179,8 @@
       consentMarketing: fd.get('consentMarketing') === 'on',
       consentProfiling: fd.get('consentProfiling') === 'on',
       company: fd.get('company') || '', // honeypot
-      source: SOURCE,
-      utmSource: params.get('utm_source') || '',
-      utmCampaign: params.get('utm_campaign') || '',
+      utmSource: UTM_SOURCE,
+      utmCampaign: UTM_CAMPAIGN,
       page: location.href,
     }
 
@@ -207,12 +198,12 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
       }
       window.dataLayer = window.dataLayer || []
-      window.dataLayer.push({ event: 'generate_lead', debt_amount: data.debtAmount, source: SOURCE })
+      window.dataLayer.push({ event: 'generate_lead', debt_amount: data.debtAmount, utm_source: UTM_SOURCE, utm_campaign: UTM_CAMPAIGN })
       tagClarity('ultimo_step', 'Lead_Inviato')
       eventClarity('lead_inviato')
 
       form.hidden = true
-      document.getElementById('success-name').textContent = data.fullName.split(/\s+/)[0]
+      document.getElementById('success-name').textContent = data.fullName
       const success = document.getElementById('success')
       success.hidden = false
       success.focus()
