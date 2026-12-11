@@ -73,11 +73,19 @@ async function handleLead(request, env) {
     body: JSON.stringify({ ...lead, token: env.LEAD_WEBHOOK_TOKEN || '' }),
   })
   const text = await res.text()
-  let reply = {}
+  let reply = null
   try { reply = JSON.parse(text) } catch {}
-  if (!res.ok || reply.ok !== true) {
-    console.error('Webhook error', res.status, text.slice(0, 500))
-    return json({ ok: false, error: 'upstream_error' }, 502)
+  if (!res.ok || reply?.ok !== true) {
+    // Codici leggibili per capire subito il problema (visibili in F12 → Network → lead)
+    const reason = !reply
+      ? 'script_not_reachable' // risposta non JSON: URL sbagliato o accesso non "Chiunque"
+      : reply.error === 'unauthorized'
+        ? 'token_mismatch' // LEAD_WEBHOOK_TOKEN diverso da TOKEN in Code.gs
+        : reply.error === 'sheet_not_found'
+          ? 'sheet_not_found'
+          : 'script_error'
+    console.error('Webhook error', reason, res.status, text.slice(0, 500))
+    return json({ ok: false, error: 'upstream_error', reason }, 502)
   }
   return json({ ok: true })
 }

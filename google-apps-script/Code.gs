@@ -12,14 +12,19 @@
  *      LEAD_WEBHOOK_URL   = l'URL /exec
  *      LEAD_WEBHOOK_TOKEN = lo stesso TOKEN di questo file
  * Se modifichi questo codice: Esegui il deployment → Gestisci deployment → Modifica → Nuova versione.
+ *
+ * VERIFICA: apri l'URL /exec nel browser (finestra in incognito). Deve comparire
+ *   {"ok":true,"foglio":"TestNewLanding","trovato":true}
+ * Se invece ti chiede di accedere a Google, il deployment non è su "Chiunque".
  */
+const SPREADSHEET_ID = '1QB-j2WEGeeB3ZOBF8MKdJ1zUhIHv1g0gR4s3JkJsuVo'
 const SHEET_NAME = 'TestNewLanding'
 const TOKEN = 'CAMBIA-QUESTA-PASSWORD'
 
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents)
-    if (d.token !== TOKEN) return reply({ ok: false, error: 'unauthorized' })
+    if (String(d.token).trim() !== TOKEN.trim()) return reply({ ok: false, error: 'unauthorized' })
 
     const nome = String(d.fullName || '').trim()
     const data = Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy HH:mm:ss')
@@ -27,7 +32,8 @@ function doPost(e) {
     const lock = LockService.getScriptLock()
     lock.waitLock(10000)
     try {
-      const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME)
+      const sh = getSheet()
+      if (!sh) return reply({ ok: false, error: 'sheet_not_found' })
       // Colonne A-H come da intestazione del foglio, I-K extra (consensi + campagna)
       if (sh.getRange('I1').getValue() === '') {
         sh.getRange('I1:L1').setValues([['Consenso_contatto', 'Consenso_marketing', 'Consenso_profilazione', 'UTM_campaign']])
@@ -50,6 +56,19 @@ function doPost(e) {
       lock.releaseLock()
     }
     return reply({ ok: true })
+  } catch (err) {
+    return reply({ ok: false, error: String(err) })
+  }
+}
+
+function getSheet() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME)
+}
+
+// Controllo rapido dal browser: apri l'URL /exec
+function doGet() {
+  try {
+    return reply({ ok: true, foglio: SHEET_NAME, trovato: !!getSheet() })
   } catch (err) {
     return reply({ ok: false, error: String(err) })
   }
