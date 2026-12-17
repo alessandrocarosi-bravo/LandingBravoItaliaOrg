@@ -19,6 +19,7 @@
  */
 const SPREADSHEET_ID = '1QB-j2WEGeeB3ZOBF8MKdJ1zUhIHv1g0gR4s3JkJsuVo'
 const SHEET_NAME = 'TestNewLanding'
+const FORM_NAME = 'interactive_4Q' // colonna Form_name: nome del form a 4 domande
 const TOKEN = 'CAMBIA-QUESTA-PASSWORD'
 
 function doPost(e) {
@@ -34,14 +35,14 @@ function doPost(e) {
     try {
       const sh = getSheet()
       if (!sh) return reply({ ok: false, error: 'sheet_not_found' })
-      // Colonne A-H come da intestazione del foglio, I-K extra (consensi + campagna)
+      // Colonne A-M: A-H come da intestazione originale del foglio, I-M consensi + provenienza
       if (sh.getRange('I1').getValue() === '') {
-        sh.getRange('I1:L1').setValues([['Consenso_contatto', 'Consenso_marketing', 'Consenso_profilazione', 'UTM_campaign']])
+        sh.getRange('I1:M1').setValues([['Consenso_contatto', 'Consenso_marketing', 'Consenso_profilazione', 'UTM_source', 'UTM_campaign']])
       }
       sh.appendRow([
         data,
-        d.formId || 'new landing_1',
-        d.utmSource || '',              // Form_name = utm_source del link
+        d.formId || 'new landing_1',    // B Form_ID: quale landing
+        FORM_NAME,                      // C Form_name
         nome,
         '',                             // Cognome: il form chiede solo il nome
         d.email || '',
@@ -50,7 +51,8 @@ function doPost(e) {
         d.consentContact ? 'SI' : 'NO',
         d.consentMarketing ? 'SI' : 'NO',
         d.consentProfiling ? 'SI' : 'NO',
-        d.utmCampaign || '',
+        d.utmSource || '',              // L UTM_source   (es. meta)
+        d.utmCampaign || '',            // M UTM_campaign (nome della campagna)
       ])
     } finally {
       lock.releaseLock()
