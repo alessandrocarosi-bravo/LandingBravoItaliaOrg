@@ -31,15 +31,14 @@
   }
   let current = 1
 
-  // ===== Provenienza: solo dai parametri del link (?utm_source=...&utm_campaign=...&form_name=...) =====
+  // ===== Provenienza: solo dai parametri del link (?utm_source=...&utm_campaign=...) =====
   const params = new URLSearchParams(location.search)
   const UTM_SOURCE = (params.get('utm_source') || '').slice(0, 100)
   const UTM_CAMPAIGN = (params.get('utm_campaign') || '').slice(0, 100)
-  const FORM_NAME = (params.get('form_name') || '').slice(0, 100)
 
   // ===== Microsoft Clarity (caricato solo dopo il consenso) =====
   const STEP_LABELS = { 1: 'Step1_Importo', 2: 'Step2_Nome', 3: 'Step3_Telefono', 4: 'Step4_Email' }
-  const clarityTags = { utm_source: UTM_SOURCE || '(nessuno)', utm_campaign: UTM_CAMPAIGN || '(nessuna)', form_name: FORM_NAME || '(nessuno)', ultimo_step: STEP_LABELS[1] }
+  const clarityTags = { utm_source: UTM_SOURCE || '(nessuno)', utm_campaign: UTM_CAMPAIGN || '(nessuna)', ultimo_step: STEP_LABELS[1] }
   let clarityLoaded = false
 
   function loadClarity() {
@@ -212,7 +211,6 @@
       company: fd.get('company') || '', // honeypot
       utmSource: UTM_SOURCE,
       utmCampaign: UTM_CAMPAIGN,
-      formName: FORM_NAME,
       page: location.href,
       // Dati per Meta Conversions API: inviati solo se l'utente ha accettato i cookie
       metaConsent,

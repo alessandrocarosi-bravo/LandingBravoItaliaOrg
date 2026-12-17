@@ -98,7 +98,6 @@ async function handleLead(request, env, ctx) {
     formId: env.FORM_ID || 'new landing_1',
     utmSource: clean(data.utmSource, 100),
     utmCampaign: clean(data.utmCampaign, 100),
-    formName: clean(data.formName, 100),
     page: clean(data.page, 500),
     country: request.cf?.country || '',
   }
