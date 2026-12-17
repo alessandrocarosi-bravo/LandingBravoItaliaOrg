@@ -19,7 +19,6 @@
  */
 const SPREADSHEET_ID = '1QB-j2WEGeeB3ZOBF8MKdJ1zUhIHv1g0gR4s3JkJsuVo'
 const SHEET_NAME = 'TestNewLanding'
-const FORM_NAME = 'interactive_4Q' // colonna Form_name: nome del form a 4 domande
 const TOKEN = 'CAMBIA-QUESTA-PASSWORD'
 
 function doPost(e) {
@@ -42,7 +41,7 @@ function doPost(e) {
       sh.appendRow([
         data,
         d.formId || 'new landing_1',    // B Form_ID: quale landing
-        FORM_NAME,                      // C Form_name
+        d.formName || '',               // C Form_name    (parametro form_name del link, es. interactive_4Q)
         nome,
         '',                             // Cognome: il form chiede solo il nome
         d.email || '',
@@ -84,7 +83,7 @@ function reply(obj) {
 function test() {
   const r = doPost({ postData: { contents: JSON.stringify({
     token: TOKEN, fullName: 'Mario Test', email: 'test@example.com', phone: '+393331234567',
-    debtAmount: 15000, consentContact: true, utmSource: 'meta', utmCampaign: 'test',
+    debtAmount: 15000, consentContact: true, utmSource: 'meta', utmCampaign: 'test', formName: 'interactive_4Q',
   }) } })
   Logger.log(r.getContent())
 }
