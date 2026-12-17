@@ -3,6 +3,8 @@
   const API_URL = '/api/lead'
   // Microsoft Clarity: incolla qui il Project ID (Clarity → Settings → Overview). Vuoto = disattivato.
   const CLARITY_ID = 'zqyqc5062t'
+  // Meta Pixel (dataset) ID. Vuoto = disattivato. Il Pixel parte solo dopo il consenso ai cookie.
+  const META_PIXEL_ID = '1057081803977462'
   const CONSENT_KEY = 'bravo_cookie_consent' // salvato in localStorage (tecnico, consentito)
   const CONSENT_DAYS = 180
   // Con Live Server di VS Code (porta 5500) non c'è il Worker: l'invio viene simulato.
@@ -58,6 +60,31 @@
     if (clarityLoaded) window.clarity('event', name)
   }
 
+  // ===== Meta Pixel (caricato solo dopo il consenso) =====
+  // Equivale al codice che Meta chiede di incollare nell'<head>, ma parte solo se l'utente accetta i cookie.
+  let metaLoaded = false
+  function loadMeta() {
+    if (metaLoaded || !META_PIXEL_ID) return
+    metaLoaded = true
+    ;(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []
+      t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s)
+    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
+    window.fbq('init', META_PIXEL_ID)
+    window.fbq('track', 'PageView')
+  }
+  const getCookie = (name) => (document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`)) || [])[1] || ''
+  // _fbc: identifica il clic sull'annuncio (fbclid nel link). Se il Pixel non l'ha ancora scritto lo ricostruiamo.
+  function getFbc() {
+    const c = getCookie('_fbc')
+    if (c) return decodeURIComponent(c)
+    const fbclid = params.get('fbclid')
+    return fbclid ? `fb.1.${Date.now()}.${fbclid}` : ''
+  }
+  const newEventId = () =>
+    (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`)
+
   // ===== Consenso cookie =====
   const banner = document.getElementById('cookie-banner')
   function readConsent() {
@@ -72,8 +99,8 @@
   }
   function applyConsent(value) {
     banner.hidden = true
-    if (value === 'accept') loadClarity()
-    else if (clarityLoaded) location.reload() // revoca: ricarica senza Clarity
+    if (value === 'accept') { loadClarity(); loadMeta() }
+    else if (clarityLoaded || metaLoaded) location.reload() // revoca: ricarica senza Clarity e Pixel
   }
   banner.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cookie]')
@@ -170,6 +197,9 @@
     if (!consentContact.checked) return setError(lastStep, 'Il consenso al contatto è obbligatorio.')
 
     const fd = new FormData(form)
+    // Stesso ID per l'evento Lead del browser (Pixel) e del server (Conversions API): Meta li conta una volta sola
+    const metaEventId = newEventId()
+    const metaConsent = readConsent() === 'accept'
     const data = {
       debtAmount: Number(fd.get('debtAmount')),
       fullName: String(fd.get('fullName')).trim(),
@@ -182,6 +212,11 @@
       utmSource: UTM_SOURCE,
       utmCampaign: UTM_CAMPAIGN,
       page: location.href,
+      // Dati per Meta Conversions API: inviati solo se l'utente ha accettato i cookie
+      metaConsent,
+      metaEventId: metaConsent ? metaEventId : '',
+      fbp: metaConsent ? decodeURIComponent(getCookie('_fbp')) : '',
+      fbc: metaConsent ? getFbc() : '',
     }
 
     submitBtn.disabled = true
@@ -201,6 +236,7 @@
       window.dataLayer.push({ event: 'generate_lead', debt_amount: data.debtAmount, utm_source: UTM_SOURCE, utm_campaign: UTM_CAMPAIGN })
       tagClarity('ultimo_step', 'Lead_Inviato')
       eventClarity('lead_inviato')
+      if (metaLoaded) window.fbq('track', 'Lead', { content_name: location.hostname }, { eventID: metaEventId })
 
       form.hidden = true
       document.getElementById('success-name').textContent = data.fullName

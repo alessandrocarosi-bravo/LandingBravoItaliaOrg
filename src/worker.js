@@ -3,6 +3,9 @@
 // Variabili da impostare su Cloudflare (Settings → Variables and Secrets):
 //   LEAD_WEBHOOK_URL   (Secret) URL della Web App di Google Apps Script (vedi google-apps-script/Code.gs)
 //   LEAD_WEBHOOK_TOKEN (Secret) password condivisa: deve essere uguale a TOKEN in Code.gs
+//   META_CAPI_TOKEN    (Secret) token Conversions API di Meta (Gestione eventi → dataset → Impostazioni)
+//   META_PIXEL_ID      (Variable, opzionale) ID del dataset/Pixel Meta (default sotto)
+//   META_TEST_EVENT_CODE (Variable, opzionale) codice "Eventi di prova" (es. TEST12345): toglilo dopo il test
 //   FORM_ID            (Variable, opzionale) valore della colonna Form_ID nello Sheet (default "new landing_1")
 
 const json = (body, status = 200) =>
@@ -13,7 +16,54 @@ const json = (body, status = 200) =>
 
 const clean = (v, max) => String(v ?? '').trim().slice(0, max)
 
-async function handleLead(request, env) {
+const DEFAULT_META_PIXEL_ID = '1057081803977462'
+const META_API_VERSION = 'v24.0'
+
+async function sha256(value) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+// Invia l'evento Lead a Meta dal server (Conversions API). Email, telefono e nome viaggiano solo in hash SHA-256.
+async function sendMetaLead(lead, meta, request, env) {
+  const pixelId = env.META_PIXEL_ID || DEFAULT_META_PIXEL_ID
+  const firstName = lead.fullName.split(/\s+/)[0].toLowerCase()
+  const userData = {
+    em: [await sha256(lead.email)],
+    ph: [await sha256(lead.phone.replace(/\D/g, ''))],
+    fn: [await sha256(firstName)],
+    country: [await sha256('it')],
+    client_ip_address: request.headers.get('CF-Connecting-IP') || undefined,
+    client_user_agent: request.headers.get('User-Agent') || undefined,
+    fbp: meta.fbp || undefined,
+    fbc: meta.fbc || undefined,
+  }
+  const body = {
+    data: [{
+      event_name: 'Lead',
+      event_time: Math.floor(Date.now() / 1000),
+      event_id: meta.eventId || undefined,
+      action_source: 'website',
+      event_source_url: lead.page || undefined,
+      user_data: userData,
+      custom_data: { content_name: lead.site, form_id: lead.formId },
+    }],
+  }
+  if (env.META_TEST_EVENT_CODE) body.test_event_code = env.META_TEST_EVENT_CODE
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/${META_API_VERSION}/${pixelId}/events?access_token=${encodeURIComponent(env.META_CAPI_TOKEN)}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+    )
+    const text = await res.text()
+    if (!res.ok) console.error('Meta CAPI error', res.status, text.slice(0, 500))
+    else console.log('Meta CAPI ok', text.slice(0, 200))
+  } catch (err) {
+    console.error('Meta CAPI fetch failed', String(err))
+  }
+}
+
+async function handleLead(request, env, ctx) {
   if (request.method !== 'POST') return json({ ok: false, error: 'method_not_allowed' }, 405)
 
   // Accetta solo richieste dalla stessa origine (blocca invii da altri siti)
@@ -87,13 +137,19 @@ async function handleLead(request, env) {
     console.error('Webhook error', reason, res.status, text.slice(0, 500))
     return json({ ok: false, error: 'upstream_error', reason }, 502)
   }
+
+  // Lead salvato: lo segnaliamo anche a Meta (solo se l'utente ha accettato i cookie). Non rallenta la risposta.
+  if (data.metaConsent === true && env.META_CAPI_TOKEN) {
+    const meta = { eventId: clean(data.metaEventId, 64), fbp: clean(data.fbp, 200), fbc: clean(data.fbc, 500) }
+    ctx.waitUntil(sendMetaLead(lead, meta, request, env))
+  }
   return json({ ok: true })
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url)
-    if (url.pathname === '/api/lead') return handleLead(request, env)
+    if (url.pathname === '/api/lead') return handleLead(request, env, ctx)
     return env.ASSETS.fetch(request)
   },
 }
